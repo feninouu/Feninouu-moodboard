@@ -1,0 +1,29 @@
+{
+  "name": "Planche — moodboards",
+  "short_name": "Planche",
+  "description": "Vos moodboards : notes, images, liens, couleurs et to-do, enregistrés sur l'appareil.",
+  "lang": "fr",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#e9e7e3",
+  "theme_color": "#fbfaf8",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "share_target": {
+    "action": "./share",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url",
+      "files": [{"name": "images", "accept": ["image/*"]}]
+    }
+  }
+}

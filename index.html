@@ -536,13 +536,19 @@ function startPinch(){const [a,b]=[...ptrs.values()];const v=B().view;const d0=M
  G={pinch:true,move(){const [p,q]=[...ptrs.values()];if(!q)return;const m={x:(p.x+q.x)/2,y:(p.y+q.y)/2};v.x+=m.x-m0.x;v.y+=m.y-m0.y;m0=m;zoomAt(m.x,m.y,z0*Math.hypot(p.x-q.x,p.y-q.y)/d0)}}}
 function cardDown(e,cardNode){
  const id=cardNode.dataset.id,t=e.target;const ed=t.closest('.ed');
- if(ed&&ed===activeEd())return;
+ if(ed&&ed===activeEd()){
+  /* au doigt : une note en cours d'écriture se déplace quand même si on fait glisser */
+  if(e.pointerType!=='touch')return;
+  const sx=e.clientX,sy=e.clientY;let st=null;
+  G={move(ev){if(!st){if(Math.hypot(ev.clientX-sx,ev.clientY-sy)<10)return;blurActive();st=beginDrag(id,e)}dragMove(st,ev)},
+   up(ev){if(st)endDrag(st,ev)},cancel(){if(st)endDrag(st,null,true)}};return}
  if(t.closest('a,button,input'))return;
  blurActive();
  const sx=e.clientX,sy=e.clientY;let st=null;
  G={move(ev){if(!st){if(Math.hypot(ev.clientX-sx,ev.clientY-sy)<5)return;st=beginDrag(id,e)}dragMove(st,ev)},
   up(ev){if(st)return endDrag(st,ev);tap(id,e,ed,t)},cancel(){if(st)endDrag(st,null,true)}}}
 function tap(id,e,ed,t){
+ const wasSel=sel.size===1&&sel.has(id);
  const now=Date.now(),dbl=lastTap.id===id&&now-lastTap.t<380;lastTap={id,t:now};
  if(e.shiftKey||e.metaKey||e.ctrlKey){sel.has(id)?sel.delete(id):sel.add(id)}else sel=new Set([id]);
  selLink=null;refreshSel();
@@ -550,7 +556,7 @@ function tap(id,e,ed,t){
  if(c.type==='board'&&t.closest('.bd-tile'))return openBoard(c.data.boardId);
  if(c.type==='color'&&t.closest('.sw'))return pickColor(c);
  if(c.type==='image'&&dbl)return lightbox(c);
- if(ed)caretAt(ed,e.clientX,e.clientY);
+ if(ed){if(e.pointerType==='touch'&&!wasSel)return;caretAt(ed,e.clientX,e.clientY)}
 }
 function beginDrag(id,e){
  snap();const b=B();

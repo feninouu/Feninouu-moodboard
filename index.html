@@ -218,6 +218,7 @@ html,body{overscroll-behavior:none}
  input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px!important}
  .tool{cursor:default}
 }
+.card.drag .ed{user-select:none;-webkit-user-select:none}
 @media (display-mode:standalone){#hubinst{display:none!important}}
 </style>
 </head>
@@ -537,10 +538,9 @@ function startPinch(){const [a,b]=[...ptrs.values()];const v=B().view;const d0=M
 function cardDown(e,cardNode){
  const id=cardNode.dataset.id,t=e.target;const ed=t.closest('.ed');
  if(ed&&ed===activeEd()){
-  /* au doigt : une note en cours d'écriture se déplace quand même si on fait glisser */
-  if(e.pointerType!=='touch')return;
+  /* une note en cours d'écriture se déplace quand même si on la fait glisser (souris ou doigt) */
   const sx=e.clientX,sy=e.clientY;let st=null;
-  G={move(ev){if(!st){if(Math.hypot(ev.clientX-sx,ev.clientY-sy)<10)return;blurActive();st=beginDrag(id,e)}dragMove(st,ev)},
+  G={move(ev){if(!st){if(Math.hypot(ev.clientX-sx,ev.clientY-sy)<8)return;blurActive();try{getSelection().removeAllRanges()}catch{}st=beginDrag(id,e)}dragMove(st,ev)},
    up(ev){if(st)endDrag(st,ev)},cancel(){if(st)endDrag(st,null,true)}};return}
  if(t.closest('a,button,input'))return;
  blurActive();
@@ -556,7 +556,7 @@ function tap(id,e,ed,t){
  if(c.type==='board'&&t.closest('.bd-tile'))return openBoard(c.data.boardId);
  if(c.type==='color'&&t.closest('.sw'))return pickColor(c);
  if(c.type==='image'&&dbl)return lightbox(c);
- if(ed){if(e.pointerType==='touch'&&!wasSel)return;caretAt(ed,e.clientX,e.clientY)}
+ if(ed){if(!wasSel&&!dbl)return;caretAt(ed,e.clientX,e.clientY)}
 }
 function beginDrag(id,e){
  snap();const b=B();

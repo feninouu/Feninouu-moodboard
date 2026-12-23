@@ -220,6 +220,10 @@ html,body{overscroll-behavior:none}
 }
 .card.drag .ed{user-select:none;-webkit-user-select:none}
 .tool.on{background:var(--accent-soft);color:var(--accent)}
+#ft .ib.on{background:var(--accent-soft);color:var(--accent)}
+.t-image .cap.capb{font-weight:700}
+#ft{max-width:calc(100% - 12px);overflow-x:auto;scrollbar-width:none}
+#ft>*{flex:none}
 .grab-btn{cursor:pointer}
 body.grab-mode .card,body.grab-mode .card .ed{cursor:grab;user-select:none;-webkit-user-select:none}
 body.grab-mode .card.drag,body.grab-mode .card.drag .ed{cursor:grabbing}
@@ -371,7 +375,7 @@ function cardEl(c){
  el.style.left=c.x+'px';el.style.top=c.y+'px';el.style.zIndex=c.z;el.style.width=c.w+'px';
  const d=c.data;let h='';
  if(c.type==='note')h=`<div class="ed note-body" contenteditable="true" data-f="html" data-ph="Écrivez quelque chose…">${d.html||''}</div>`;
- else if(c.type==='image')h=`<div class="img-wrap"><img alt="" draggable="false"></div><div class="ed cap" contenteditable="true" data-f="caption" data-plain data-ph="Ajouter une légende">${esc(d.caption)}</div>`;
+ else if(c.type==='image')h=`<div class="img-wrap"><img alt="" draggable="false"></div><div class="ed cap${d.capB?' capb':''}" contenteditable="true" data-f="caption" data-plain data-ph="Ajouter une légende"${d.capC?` style="color:${esc(d.capC)}"`:''}>${esc(d.caption)}</div>`;
  else if(c.type==='link'){const y=ytId(d.url),dom=domainOf(d.url);h=(y?`<div class="lk-prev"><img alt="" src="https://img.youtube.com/vi/${y}/hqdefault.jpg"></div>`:'')+`<div class="lk"><div class="lk-ico">${esc(dom.charAt(0)||'?')}</div><div class="lk-meta"><div class="ed lk-title" contenteditable="true" data-f="title" data-plain data-ph="${esc(dom)}">${esc(d.title)}</div><div class="lk-dom">${esc(d.url)}</div></div><a class="open" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer" title="Ouvrir">↗</a></div>`}
  else if(c.type==='color')h=`<div class="sw" style="background:${esc(d.hex)}"></div><div class="sw-meta"><div class="ed" contenteditable="true" data-f="name" data-plain data-ph="Nom">${esc(d.name)}</div><div class="hex">${esc(d.hex.toUpperCase())}</div></div><input type="color" value="${esc(d.hex)}">`;
  else if(c.type==='todo'){const n=d.items.length,k=d.items.filter(i=>i.d).length;h=`<div class="ed td-title" contenteditable="true" data-f="title" data-plain data-ph="Liste">${esc(d.title)}</div>${n>1||k?`<div class="td-prog"><i style="width:${n?k/n*100:0}%"></i></div>`:''}<div class="td-list">${d.items.map((it,i)=>`<div class="td-row${it.d?' done':''}"><input type="checkbox" data-i="${i}"${it.d?' checked':''}><div class="ed td-t" contenteditable="true" data-i="${i}" data-ph="Tâche">${esc(it.t)}</div></div>`).join('')}</div><button class="td-add">+ Ajouter</button>`}
@@ -449,7 +453,10 @@ function drawLinks(){const svg=document.getElementById('links');if(!svg)return;c
 /* ---------- barre flottante ---------- */
 const ft=document.createElement('div');ft.id='ft';ft.hidden=true;vp.appendChild(ft);
 function refreshSel(){for(const id in els)els[id].classList.toggle('sel',sel.has(id));schedLinks();buildFloat()}
+let capOpen=false;
+const CAPCOLS=[['','Gris (par défaut)'],['#1d1c1a','Noir'],['#ffffff','Blanc'],['#ff5a36','Tomate'],['#d62f2f','Rouge'],['#e08a12','Orange'],['#c9a400','Moutarde'],['#2f8f4e','Vert'],['#2a6fd6','Bleu'],['#7b4fd6','Violet'],['#d14d8a','Rose']];
 function buildFloat(){
+ if(!(sel.size===1))capOpen=false;
  if(selLink){ft.innerHTML=`<button class="ib" data-a="label">Texte</button><button class="ib" data-a="flip" title="Inverser le sens">⇄</button><span class="sp"></span><button class="ib" data-a="del" title="Supprimer">${ICON.trash}</button>`;ft.hidden=false;placeFloat();return}
  if(!sel.size){ft.hidden=true;return}
  const b=B(),cs=[...sel].map(id=>b.cards[id]).filter(Boolean);let h='';
@@ -457,6 +464,9 @@ function buildFloat(){
  if(tintable){const cc=cs.length===1?(cs[0].color||''):null;h+=COLORS.map(k=>`<button class="dot${cc===k?' on':''}" data-a="tint" data-c="${k}" style="background:${TINT[k]}" title="Couleur"></button>`).join('')+'<span class="sp"></span>'}
  if(cs.length===1){const c=cs[0];
   if(c.type==='note')h+=`<button class="ib" data-a="h" title="Titre"><b>T</b></button><button class="ib" data-a="b" title="Gras"><b>G</b></button><button class="ib" data-a="i" title="Italique"><i>I</i></button><span class="sp"></span>`;
+  if(c.type==='image'){const d=c.data;h+=`<button class="ib${d.capB?' on':''}" data-a="capb" title="Légende en gras"><b>G</b></button><button class="ib capa${capOpen?' on':''}" data-a="capc" title="Couleur de la légende"><span style="border-bottom:3px solid ${d.capC||'var(--muted)'};padding:0 2px;font-weight:700">A</span></button>`;
+   if(capOpen)h+=CAPCOLS.map(([k,n])=>`<button class="dot${(d.capC||'')===k?' on':''}" data-a="capcol" data-c="${k}" style="background:${k||'var(--muted)'}" title="${n}"></button>`).join('');
+   h+='<span class="sp"></span>'}
   if(c.type==='image')h+=`<button class="ib" data-a="view" title="Agrandir">⤢</button><button class="ib" data-a="palette" title="Extraire la palette de couleurs">Palette</button><span class="sp"></span>`;
   if(c.type==='board')h+=`<button class="ib" data-a="openb">Ouvrir</button><span class="sp"></span>`;
   if(c.type==='color')h+=`<button class="ib" data-a="pick">Modifier</button><button class="ib" data-a="copyhex" title="Copier le code">Copier</button><span class="sp"></span>`;
@@ -483,6 +493,9 @@ ft.addEventListener('click',async e=>{const t=e.target.closest('[data-a]');if(!t
  else if(a==='front'){snap();cs.forEach(x=>{if(!x.col){x.z=++topZ;els[x.id].style.zIndex=x.z}});save()}
  else if(a==='openb')openBoard(c.data.boardId);
  else if(a==='view')lightbox(c);
+ else if(a==='capb'){snap();c.data.capB=!c.data.capB||undefined;rerenderCard(c);save();buildFloat()}
+ else if(a==='capc'){capOpen=!capOpen;buildFloat()}
+ else if(a==='capcol'){snap();c.data.capC=t.dataset.c||undefined;rerenderCard(c);save();buildFloat()}
  else if(a==='palette')extractPalette(c);
  else if(a==='pick')pickColor(c);
  else if(a==='copyhex'){try{await navigator.clipboard.writeText(c.data.hex.toUpperCase());toast('Code copié : '+c.data.hex.toUpperCase())}catch{toast(c.data.hex.toUpperCase())}}
